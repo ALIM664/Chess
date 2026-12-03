@@ -474,14 +474,14 @@ button {
     height: 58px;
     border-radius: 10px;
     background: #303b50;
-    border: 2px solid #ffd900;
+    border: 2px solid #ffff00;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: "Segoe UI Symbol", serif;
     font-size: 42px;
     color: white;
-    -webkit-text-stroke: 1px #ffd900;
+    font-weight: 600;
 }
 
 .profile-fields {
@@ -525,10 +525,16 @@ button {
 
 .piece.my-piece {
     color: var(--my-piece-color, #ffffff) !important;
-    -webkit-text-stroke: 1.5px #ffd900;
+    font-weight: 600;
     text-shadow:
-        0 0 3px #ffd900,
+        0 0 5px #ffff00,
         0 2px 4px #222;
+}
+
+.piece.opponent-piece {
+    color: var(--opponent-piece-color) !important;
+    font-weight: 600;
+    text-shadow: 0 1px 3px #000;
 }
 
 /* ОНЛАЙН-ЗАЛ */
@@ -1106,6 +1112,9 @@ let onlineRequests = [];
 let onlineMatchId = null;
 let onlineColor = 1;
 let onlineOpponentNickname = "Соперник";
+let onlineOpponentProfile = {
+    pieceColor: "#ffffff"
+};
 
 
 /* =====================================================
@@ -1293,6 +1302,10 @@ function initOnline() {
 
         onlineOpponentNickname =
             data.opponent?.nickname || "Соперник";
+
+        onlineOpponentProfile = data.opponent || {
+            pieceColor: "#ffffff"
+        };
 
         gameMode = "online";
 
@@ -3428,13 +3441,24 @@ function render() {
                 : pieceSide === 1;
 
             if (isMine) {
+
+            // Твои фигуры
+            span.classList.add("my-piece");
+                            
+            span.style.setProperty(
+                "--my-piece-color",
+                playerProfile.pieceColor
+            );
+                            
+            } else if (gameMode === "online") {
             
-                span.classList.add("my-piece");
+            // Фигуры соперника
+            span.classList.add("opponent-piece");
             
-                span.style.setProperty(
-                    "--my-piece-color",
-                    playerProfile.pieceColor
-                );
+            span.style.setProperty(
+                "--opponent-piece-color",
+                onlineOpponentProfile.pieceColor || "#ffffff"
+            );
             
             }
 
