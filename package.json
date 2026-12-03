@@ -1,0 +1,17 @@
+{
+  "name": "chess",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chess multiplayer game server",
+  "main": "serverchess.js",
+  "scripts": {
+    "start": "node serverchess.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
