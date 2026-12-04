@@ -481,7 +481,7 @@ button {
     font-family: "Segoe UI Symbol", serif;
     font-size: 42px;
     color: white;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .profile-fields {
@@ -525,15 +525,18 @@ button {
 
 .piece.my-piece {
     color: var(--my-piece-color, #ffffff) !important;
-    font-weight: 600;
+
+    font-weight: 500;
+
     text-shadow:
-        0 0 5px #ffff00,
+        0 0 var(--my-glow-size, 5px)
+        var(--my-glow-color, #ffff00),
         0 2px 4px #222;
 }
 
 .piece.opponent-piece {
     color: var(--opponent-piece-color) !important;
-    font-weight: 600;
+    font-weight: 500;
     text-shadow: 0 1px 3px #000;
 }
 
@@ -708,7 +711,43 @@ button {
                         <option value="B">♗ Слон</option>
                         <option value="N">♘ Конь</option>
                         <option value="P">♙ Пешка</option>
+                        <option value="k">♚ Чёрный король</option>
+                        <option value="q">♛ Чёрный ферзь</option>
+                        <option value="r">♜ Чёрная ладья</option>
+                        <option value="b">♝ Чёрный слон</option>
+                        <option value="n">♞ Чёрный конь</option>
+                        <option value="p">♟ Чёрная пешка</option>
                     </select>
+                </label>
+
+                <label class="profile-field">
+                    Цвет свечения
+                
+                    <input
+                        id="profileGlowColor"
+                        type="color"
+                        value="#ffff00"
+                        onchange="saveProfile()"
+                    >
+                </label>
+                
+                <label class="profile-field">
+                    Размер свечения
+                
+                    <input
+                        id="profileGlowSize"
+                        type="range"
+                        min="0"
+                        max="20"
+                        value="5"
+                        oninput="
+                            document.getElementById('glowSizeValue').textContent =
+                                this.value + 'px';
+                            saveProfile();
+                        "
+                    >
+                
+                    <span id="glowSizeValue">5px</span>
                 </label>
             
             </div>
@@ -1103,6 +1142,9 @@ const PROFILE_KEY = "chess_player_profile";
 let playerProfile = {
     nickname: "Игрок",
     pieceColor: "#ffffff",
+    outlineColor: "#ffd900",
+    glowColor: "#ffff00",
+    glowSize: 5,
     avatar: "Q"
 };
 
@@ -1140,7 +1182,7 @@ function loadProfile() {
                 playerProfile.pieceColor = data.pieceColor;
             }
 
-            if (["K","Q","R","B","N","P"].includes(data.avatar)) {
+            if (["K","Q","R","B","N","P","k","q","r","b","n","p"].includes(data.avatar)) {
                 playerProfile.avatar = data.avatar;
             }
 
@@ -1160,6 +1202,15 @@ function loadProfile() {
 
     document.getElementById("profilePiece").value =
         playerProfile.avatar;
+
+    document.getElementById("profileGlowColor").value =
+        playerProfile.glowColor;
+
+    document.getElementById("profileGlowSize").value =
+        playerProfile.glowSize;
+
+    document.getElementById("glowSizeValue").textContent =
+        playerProfile.glowSize + "px";
 
     updateProfileDisplay();
 
@@ -1181,6 +1232,12 @@ function saveProfile() {
 
     playerProfile.avatar =
         document.getElementById("profilePiece").value;
+
+    playerProfile.glowColor =
+        document.getElementById("profileGlowColor").value;
+
+    playerProfile.glowSize =
+        Number(document.getElementById("profileGlowSize").value);
 
     try {
 
@@ -1214,7 +1271,7 @@ function updateProfileDisplay() {
 
     const avatar = document.getElementById("profileAvatar");
 
-    avatar.textContent = glyph[playerProfile.avatar.toUpperCase()];
+    avatar.textContent = glyph[playerProfile.avatar];
 
     avatar.style.color = playerProfile.pieceColor;
 
@@ -3441,6 +3498,16 @@ function render() {
                 : pieceSide === 1;
 
             if (isMine) {
+
+            span.style.setProperty(
+                "--my-glow-color",
+                playerProfile.glowColor
+            );
+                        
+            span.style.setProperty(
+                "--my-glow-size",
+                playerProfile.glowSize + "px"
+            );
 
             // Твои фигуры
             span.classList.add("my-piece");
